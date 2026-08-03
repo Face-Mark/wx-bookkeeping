@@ -160,28 +160,39 @@ function refreshLayerSize(done?: () => void) {
     });
 }
 
-/** 按窗口高度扣掉提示区与底部控件，显式给舞台高度（小程序 flex:1 常失效） */
+/** 按窗口高度扣掉提示区、底部控件与 iOS 安全区，显式给舞台高度 */
 function layoutStage(done?: () => void) {
-  const winH = uni.getSystemInfoSync().windowHeight || 600;
-  pageStyle.value = { height: `${winH}px` };
+  const sys = uni.getSystemInfoSync();
+  const winH = sys.windowHeight || 600;
+  const inset = Math.max(0, sys.safeAreaInsets?.bottom ?? 0);
+  const platform = String(sys.platform || sys.system || "").toLowerCase();
+  const isIOS = platform.includes("ios") || platform.includes("iphone");
+  // iOS 全面屏：至少留一点底距，避免元素栏贴 tabBar / 被裁切
+  const safeBottom = Math.max(inset, isIOS ? uni.upx2px?.(24) ?? 12 : 0);
+  pageStyle.value = {
+    height: `${winH}px`,
+    paddingBottom: `${safeBottom}px`,
+    boxSizing: "border-box",
+  };
 
-  // 先用估算高度，避免首帧塌缩；测量后再精调
-  uni
-    .createSelectorQuery()
-    .in(proxy)
-    .select(".hint")
-    .boundingClientRect()
-    .select(".controls")
-    .boundingClientRect()
-    .exec((res: any) => {
-      const hintH = res?.[0]?.height ?? 28;
-      const controlsH = res?.[1]?.height ?? 200;
-      const gap = uni.upx2px?.(20) ?? 10; // stage 上边距等
-      const h = Math.max(160, Math.floor(winH - hintH - controlsH - gap));
-      stageStyle.value = { height: `${h}px` };
-      // 等 DOM 应用高度后再量触摸层
-      setTimeout(() => refreshLayerSize(done), 16);
-    });
+  setTimeout(() => {
+    uni
+      .createSelectorQuery()
+      .in(proxy)
+      .select(".hint")
+      .boundingClientRect()
+      .select(".controls")
+      .boundingClientRect()
+      .exec((res: any) => {
+        const hintH = res?.[0]?.height ?? 28;
+        const controlsH = res?.[1]?.height ?? 200;
+        const gap = uni.upx2px?.(24) ?? 12;
+        const usable = winH - safeBottom;
+        const h = Math.max(160, Math.floor(usable - hintH - controlsH - gap));
+        stageStyle.value = { height: `${h}px` };
+        setTimeout(() => refreshLayerSize(done), 16);
+      });
+  }, 32);
 }
 
 function onTouch(e: any) {
@@ -360,7 +371,7 @@ function onWindowResize() {
 
 .stage {
   position: relative;
-  margin: 12rpx 16rpx 0;
+  margin: 12rpx 16rpx 8rpx;
   border-radius: 20rpx;
   overflow: hidden;
   background: #0a0c10;
@@ -402,6 +413,7 @@ function onWindowResize() {
 .controls {
   flex-shrink: 0;
   margin-top: auto;
+  padding-bottom: 8rpx;
 }
 
 .toolbar {
