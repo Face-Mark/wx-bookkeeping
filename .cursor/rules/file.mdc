@@ -1,0 +1,24 @@
+---
+description: 规则入口文件（索引 + 按需加载说明）
+globs: "__rule_entry__/**"
+alwaysApply: false
+---
+
+# 规则入口（可选加载）
+
+本文件用于集中引用子规则。子规则已拆分为独立 `.mdc`，可按需加载。
+
+## 子规则列表
+
+- `rules/structure-placement.mdc`：目录结构、文件归位、命名与分包边界
+- `rules/mcp-fail-fast.mdc`：MCP 优先与资料拉取失败即终止
+- `rules/list-render-guard.mdc`：列表分流与容器/item 职责防回归
+- `scss-nesting-structure.mdc`：SCSS 嵌套与 DOM 一致；无样式中间层不写
+
+## 如何选择加载
+
+1. 默认不全局加载（`alwaysApply: false`）。
+2. 需要某条规则时，在对话中显式提及对应规则文件路径。
+3. 若希望某条规则长期生效，可将该规则改为：
+   - `alwaysApply: true`，或
+   - 配置更精准的 `globs`。

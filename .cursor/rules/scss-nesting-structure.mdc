@@ -1,0 +1,75 @@
+---
+description: SCSS 必须用嵌套组织；对齐结构；限深；无空壳；推荐 & / BEM
+globs: "**/*.{scss,vue}"
+alwaysApply: false
+---
+
+# SCSS 嵌套结构
+
+依据 [Sass 官方 Guide](https://sass-lang.com/guide/)：可用嵌套让选择器跟随 HTML 的视觉层级；同时遵循社区共识（BEM + Sass、Inception Rule）：**组织用嵌套，编译结果勿过度加深特异性**。
+
+写 / 改 SCSS（含 `.vue` 的 `<style lang="scss">`）时遵守下列要求。
+
+## 必须
+
+1. **用嵌套组织同一区块**：同一组件 / Block 内的元素、修饰符、伪类写在父选择器内，禁止同区块相关选择器全部摊平在根级。
+2. **嵌套顺序对齐模板结构**：父子关系与 DOM 包含关系一致，便于对照阅读。
+3. **无样式中间层不写**：DOM 上有节点但无独立声明时，不要写空 `{}` 壳，直接落到有样式的子孙。
+4. **控制嵌套深度**：一般不超过 **3 层**（含伪类 / 媒体查询时常最多到 4，即 Inception Rule）。更深则应拆 Block / 改类名，而不是继续套。
+5. **优先 `&` 拼 BEM**：用 `&__element`、`&--modifier`、`&:hover` 等，让**源码嵌套、输出仍是扁平类名**，避免写成层层后代选择器抬高特异性。
+
+## 禁止
+
+- 同 Block 内 `.card` / `.card__title` / `.card__body` 全部平铺、互不嵌套
+- 空壳选择器（只有 `{}`、没有任何声明）
+- Element 再套 Element 产出 `.block__a__b`；过深需拆新 Block
+- 无必要的多级后代嵌套（如 `.a .b .c .d`），仅为「镜像 HTML」而牺牲可维护性
+
+## 示例
+
+```scss
+// ❌ 同区块摊平
+.card { padding: 16rpx; }
+.card__header { margin-bottom: 8rpx; }
+.card__title { font-size: 28rpx; }
+
+// ❌ 空壳 + 错误的 BEM 嵌套链
+.card {
+  &__header {
+    &__title { font-size: 28rpx; } // → .card__header__title，且 header 无样式也不该写
+  }
+}
+
+// ✅ 嵌套组织；有样式才写层；& 拼扁平类名
+.card {
+  padding: 16rpx;
+
+  &__header {
+    margin-bottom: 8rpx;
+  }
+
+  &__title {
+    font-size: 28rpx;
+  }
+
+  &--featured {
+    border: 1px solid gold;
+  }
+
+  &:active {
+    opacity: 0.9;
+  }
+}
+
+// ✅ 中间层无样式：跳过空壳
+.card {
+  padding: 16rpx;
+  &__title { font-size: 28rpx; }
+}
+```
+
+## 自检
+
+- [ ] 同一区块是否用嵌套收拢，而不是根级平铺？
+- [ ] 嵌套是否跟模板结构大致对齐，且没有空壳层？
+- [ ] 深度是否 ≤ 3（特殊情况 ≤ 4）？输出是否多为单类选择器而非深后代链？

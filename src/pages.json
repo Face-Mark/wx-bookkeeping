@@ -1,0 +1,198 @@
+{
+	"easycom": {
+		"autoscan": true,
+		"custom": {
+			"^u--(.*)": "uview-plus/components/u-$1/u-$1.vue",
+			"^up-(.*)": "uview-plus/components/u-$1/u-$1.vue",
+			"^u-([^-].*)": "uview-plus/components/u-$1/u-$1.vue"
+		}
+	},
+	"pages": [
+		{
+			"path": "pages/renovation/index",
+			"style": {
+				"navigationBarTitleText": "装修记账"
+			}
+		},
+		{
+			"path": "pages/car/index",
+			"style": {
+				"navigationBarTitleText": "爱车记账"
+			}
+		},
+		{
+			"path": "pages/fx/index",
+			"style": {
+				"navigationBarTitleText": "灵感",
+				"navigationBarBackgroundColor": "#0B0D12",
+				"navigationBarTextStyle": "white",
+				"backgroundColor": "#0B0D12",
+				"disableScroll": true
+			}
+		},
+		{
+			"path": "pages/mine/index",
+			"style": {
+				"navigationBarTitleText": "我的"
+			}
+		}
+	],
+	"subPackages": [
+		{
+			"root": "packageLedger",
+			"name": "ledger",
+			"pages": [
+				{
+					"path": "edit",
+					"style": {
+						"navigationBarTitleText": "记一笔"
+					}
+				},
+				{
+					"path": "list",
+					"style": {
+						"navigationBarTitleText": "流水"
+					}
+				},
+				{
+					"path": "report",
+					"style": {
+						"navigationBarTitleText": "报表"
+					}
+				}
+			]
+		},
+		{
+			"root": "packageReno",
+			"name": "reno",
+			"pages": [
+				{
+					"path": "project-edit",
+					"style": {
+						"navigationBarTitleText": "装修项目"
+					}
+				},
+				{
+					"path": "budget",
+					"style": {
+						"navigationBarTitleText": "预算"
+					}
+				},
+				{
+					"path": "milestones",
+					"style": {
+						"navigationBarTitleText": "付款节点"
+					}
+				}
+			]
+		},
+		{
+			"root": "packageCar",
+			"name": "car",
+			"pages": [
+				{
+					"path": "vehicle-edit",
+					"style": {
+						"navigationBarTitleText": "车辆"
+					}
+				},
+				{
+					"path": "fuel-edit",
+					"style": {
+						"navigationBarTitleText": "记加油"
+					}
+				},
+				{
+					"path": "maintain",
+					"style": {
+						"navigationBarTitleText": "保养计划"
+					}
+				}
+			]
+		},
+		{
+			"root": "packageSettings",
+			"name": "settings",
+			"pages": [
+				{
+					"path": "categories",
+					"style": {
+						"navigationBarTitleText": "分类管理"
+					}
+				},
+				{
+					"path": "export",
+					"style": {
+						"navigationBarTitleText": "导出数据"
+					}
+				},
+				{
+					"path": "remind",
+					"style": {
+						"navigationBarTitleText": "提醒设置"
+					}
+				},
+				{
+					"path": "about",
+					"style": {
+						"navigationBarTitleText": "关于我们"
+					}
+				}
+			]
+		}
+	],
+	"preloadRule": {
+		"pages/renovation/index": {
+			"network": "all",
+			"packages": ["ledger", "reno"]
+		},
+		"pages/car/index": {
+			"network": "all",
+			"packages": ["ledger", "car"]
+		},
+		"pages/mine/index": {
+			"network": "wifi",
+			"packages": ["settings", "reno", "car"]
+		}
+	},
+	"globalStyle": {
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "记账双记",
+		"navigationBarBackgroundColor": "#FFFFFF",
+		"backgroundColor": "#EEF2F6",
+		"backgroundColorTop": "#EEF2F6",
+		"backgroundColorBottom": "#EEF2F6"
+	},
+	"tabBar": {
+		"color": "#A0AEC0",
+		"selectedColor": "#2B6CB0",
+		"backgroundColor": "#FFFFFF",
+		"borderStyle": "white",
+		"list": [
+			{
+				"pagePath": "pages/renovation/index",
+				"text": "装修",
+				"iconPath": "static/tabbar/reno.png",
+				"selectedIconPath": "static/tabbar/reno-active.png"
+			},
+			{
+				"pagePath": "pages/car/index",
+				"text": "爱车",
+				"iconPath": "static/tabbar/car.png",
+				"selectedIconPath": "static/tabbar/car-active.png"
+			},
+			{
+				"pagePath": "pages/fx/index",
+				"text": "灵感",
+				"iconPath": "static/tabbar/fx.png",
+				"selectedIconPath": "static/tabbar/fx-active.png"
+			},
+			{
+				"pagePath": "pages/mine/index",
+				"text": "我的",
+				"iconPath": "static/tabbar/mine.png",
+				"selectedIconPath": "static/tabbar/mine-active.png"
+			}
+		]
+	}
+}

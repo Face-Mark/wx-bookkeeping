@@ -1,0 +1,46 @@
+---
+description: Figma 设计稿必须通过 user-figma MCP 拉取；MCP 不可用则终止任务，禁止降级
+alwaysApply: true
+---
+
+# Figma 必须通过 MCP
+
+凡涉及 Figma 设计稿（读稿、对稿、切图、样式还原、节点尺寸/颜色/布局），**只允许**通过 MCP 访问，**禁止**任何替代来源。
+
+## 强制流程
+
+1. **调用前读 schema**：先读 `mcps/user-figma/tools/` 下工具描述（`get_figma_data.json`、`download_figma_images.json`），再调用 `CallMcpTool`。
+2. **MCP 服务器**：`server: user-figma`
+3. **常用工具**：
+   - `get_figma_data`：布局、样式、文案、节点树
+   - `download_figma_images`：导出 SVG/PNG 切图
+4. **URL 解析**：
+   - `fileKey`：`figma.com/design/<fileKey>/...`
+   - `nodeId`：URL 参数 `node-id=2421-37101` → `2421:37101`
+
+## MCP 失败时：立即终止
+
+以下任一情况 **必须停止** 当前 Figma 相关任务，**不得**继续写 UI / 改样式 / 猜设计：
+
+- MCP 工具调用报错、超时、鉴权失败
+- `user-figma` 服务器未启用或工具 schema 不存在
+- 返回数据为空、缺少目标 `nodeId`
+
+**终止后仅允许**：
+
+- 向用户说明 MCP 不可用及错误信息
+- 提示检查 Figma MCP 配置与 Token
+- 等待用户修复后重新发起
+
+## 禁止的降级方式（反例）
+
+- ❌ 读取 `agent-tools/`、`needs/figma/` 等历史/本地缓存当作当前设计稿
+- ❌ `WebFetch` / 浏览器打开 Figma 网页代替 MCP
+- ❌ 凭对话摘要、记忆或「上次拉过的稿」实现样式
+- ❌ 未调用 MCP 就声称「已按 Figma 对齐」
+
+## 自检（动手写样式前）
+
+- [ ] 本次任务是否已对**每个**相关 nodeId 成功调用 `get_figma_data`？
+- [ ] 切图是否通过 `download_figma_images` 或 MCP 返回的资源信息？
+- [ ] MCP 失败时是否已终止并告知用户，而非继续实现？
