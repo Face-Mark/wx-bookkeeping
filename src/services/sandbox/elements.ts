@@ -40,6 +40,19 @@ export const ELEMENTS: SandElement[] = [
   { id: 21, name: "盐水", color: [90, 160, 200], kind: "liquid", category: "液体", density: 4 },
   { id: 22, name: "酸", color: [160, 230, 70], kind: "liquid", category: "液体", density: 4 },
   { id: 23, name: "玻璃", color: [160, 210, 220], kind: "solid", category: "固体", density: 9 },
+  { id: 24, name: "粘土", color: [168, 132, 98], kind: "powder", category: "粉末", density: 3 },
+  { id: 25, name: "砖块", color: [168, 72, 52], kind: "solid", category: "固体", density: 9 },
+  { id: 26, name: "煤", color: [36, 36, 40], kind: "powder", category: "粉末", density: 2, flammable: true },
+  { id: 27, name: "酒精", color: [180, 220, 255], kind: "liquid", category: "液体", density: 2, flammable: true },
+  { id: 28, name: "蜂蜜", color: [212, 148, 40], kind: "liquid", category: "液体", density: 5 },
+  { id: 29, name: "蜡", color: [240, 220, 170], kind: "solid", category: "固体", density: 7, flammable: true },
+  { id: 30, name: "金属", color: [150, 158, 170], kind: "solid", category: "固体", density: 12 },
+  { id: 31, name: "云", color: [210, 218, 230], kind: "gas", category: "气体", density: 0, lifetime: 160 },
+  { id: 32, name: "沼气", color: [120, 160, 90], kind: "gas", category: "气体", density: 0, flammable: true, lifetime: 120 },
+  { id: 33, name: "雷电", color: [200, 220, 255], kind: "energy", category: "能源", density: 0, lifetime: 10 },
+  { id: 34, name: "真菌", color: [180, 140, 200], kind: "life", category: "生命", density: 8, flammable: true },
+  { id: 35, name: "水泥", color: [140, 142, 148], kind: "liquid", category: "液体", density: 5, lifetime: 90 },
+  { id: 36, name: "混凝土", color: [110, 112, 118], kind: "solid", category: "固体", density: 10 },
 ];
 
 export const ELEMENT_MAP = new Map(ELEMENTS.map((e) => [e.id, e]));

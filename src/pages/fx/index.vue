@@ -1,8 +1,8 @@
 <template>
-  <view class="fx-page">
+  <view class="fx-page" :style="pageStyle">
     <view class="hint">选元素后，在黑色区域按住拖动绘制</view>
 
-    <view class="stage">
+    <view class="stage" :style="stageStyle">
       <canvas type="2d" id="sandCanvas" class="canvas" />
       <!-- 微信小程序 canvas 触摸不稳定，用覆盖层接收手势 -->
       <view
@@ -18,38 +18,44 @@
       </view>
     </view>
 
-    <view class="toolbar">
-      <view class="tool" :class="{ on: tool === 'draw' }" @click="tool = 'draw'">绘制</view>
-      <view class="tool" :class="{ on: tool === 'erase' }" @click="tool = 'erase'">擦除</view>
-      <view class="tool" @click="togglePause">{{ paused ? "继续" : "暂停" }}</view>
-      <view class="tool danger" @click="onClear">清空</view>
-      <view class="tool" :class="{ on: brush === 1 }" @click="brush = 1">细</view>
-      <view class="tool" :class="{ on: brush === 2 }" @click="brush = 2">中</view>
-      <view class="tool" :class="{ on: brush === 4 }" @click="brush = 4">粗</view>
-    </view>
-
-    <scroll-view scroll-x class="cats" :show-scrollbar="false">
-      <view
-        v-for="c in categories"
-        :key="c"
-        class="cat"
-        :class="{ on: category === c }"
-        @click="category = c"
-      >{{ c }}</view>
-    </scroll-view>
-
-    <scroll-view scroll-x class="elems" :show-scrollbar="false">
-      <view
-        v-for="e in visibleElements"
-        :key="e.id"
-        class="elem"
-        :class="{ on: selected === e.id }"
-        @click="selectElem(e.id)"
-      >
-        <view class="swatch" :style="{ background: rgb(e.color) }" />
-        <text class="ename">{{ e.name }}</text>
+    <view class="controls">
+      <view class="toolbar">
+        <view class="tool" :class="{ on: tool === 'draw' }" @click="tool = 'draw'">绘制</view>
+        <view class="tool" :class="{ on: tool === 'erase' }" @click="tool = 'erase'">擦除</view>
+        <view class="tool" @click="togglePause">{{ paused ? "继续" : "暂停" }}</view>
+        <view class="tool danger" @click="onClear">清空</view>
+        <view class="tool" :class="{ on: brush === 1 }" @click="brush = 1">细</view>
+        <view class="tool" :class="{ on: brush === 2 }" @click="brush = 2">中</view>
+        <view class="tool" :class="{ on: brush === 4 }" @click="brush = 4">粗</view>
       </view>
-    </scroll-view>
+
+      <scroll-view scroll-x class="cats" :show-scrollbar="false">
+        <view class="row-inner">
+          <view
+            v-for="c in categories"
+            :key="c"
+            class="cat"
+            :class="{ on: category === c }"
+            @click="category = c"
+          >{{ c }}</view>
+        </view>
+      </scroll-view>
+
+      <scroll-view scroll-x class="elems" :show-scrollbar="false">
+        <view class="row-inner">
+          <view
+            v-for="e in visibleElements"
+            :key="e.id"
+            class="elem"
+            :class="{ on: selected === e.id }"
+            @click="selectElem(e.id)"
+          >
+            <view class="swatch" :style="{ background: rgb(e.color) }" />
+            <text class="ename">{{ e.name }}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
     <AppDialog />
   </view>
 </template>
@@ -79,6 +85,8 @@ const brush = ref(2);
 const paused = ref(false);
 const pixelCount = ref(0);
 const ready = ref(false);
+const pageStyle = ref<Record<string, string>>({});
+const stageStyle = ref<Record<string, string>>({});
 
 const visibleElements = computed(() =>
   selectableElements().filter((e) => e.category === category.value)
@@ -149,6 +157,30 @@ function refreshLayerSize(done?: () => void) {
         layerH = rect.height;
       }
       done?.();
+    });
+}
+
+/** 按窗口高度扣掉提示区与底部控件，显式给舞台高度（小程序 flex:1 常失效） */
+function layoutStage(done?: () => void) {
+  const winH = uni.getSystemInfoSync().windowHeight || 600;
+  pageStyle.value = { height: `${winH}px` };
+
+  // 先用估算高度，避免首帧塌缩；测量后再精调
+  uni
+    .createSelectorQuery()
+    .in(proxy)
+    .select(".hint")
+    .boundingClientRect()
+    .select(".controls")
+    .boundingClientRect()
+    .exec((res: any) => {
+      const hintH = res?.[0]?.height ?? 28;
+      const controlsH = res?.[1]?.height ?? 200;
+      const gap = uni.upx2px?.(20) ?? 10; // stage 上边距等
+      const h = Math.max(160, Math.floor(winH - hintH - controlsH - gap));
+      stageStyle.value = { height: `${h}px` };
+      // 等 DOM 应用高度后再量触摸层
+      setTimeout(() => refreshLayerSize(done), 16);
     });
 }
 
@@ -266,20 +298,28 @@ watch(category, () => {
 });
 
 onReady(() => {
-  setTimeout(initCanvas, 50);
+  layoutStage(() => setTimeout(initCanvas, 50));
 });
 
 onMounted(() => {
   // H5 有时 onReady 偏早，再兜一次
   setTimeout(() => {
-    if (!ready.value) initCanvas();
+    if (!ready.value) {
+      layoutStage(() => initCanvas());
+    }
   }, 200);
+  uni.onWindowResize(onWindowResize);
 });
 
 onShow(() => {
   alive = true;
   if (ready.value && !timer) startLoop();
-  refreshLayerSize();
+  layoutStage();
+  uni.setBackgroundColor?.({
+    backgroundColor: "#0b0d12",
+    backgroundColorTop: "#0b0d12",
+    backgroundColorBottom: "#0b0d12",
+  });
 });
 
 onHide(() => {
@@ -293,21 +333,26 @@ onHide(() => {
 onUnmounted(() => {
   alive = false;
   if (timer) clearInterval(timer);
+  uni.offWindowResize(onWindowResize);
 });
+
+function onWindowResize() {
+  layoutStage();
+}
 </script>
 
 <style lang="scss" scoped>
 .fx-page {
-  min-height: 100%;
   background: #0b0d12;
   color: #e2e8f0;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
-  padding-bottom: calc(12rpx + env(safe-area-inset-bottom));
+  overflow: hidden;
 }
 
 .hint {
+  flex-shrink: 0;
   padding: 12rpx 24rpx 0;
   font-size: 22rpx;
   color: #94a3b8;
@@ -320,8 +365,9 @@ onUnmounted(() => {
   overflow: hidden;
   background: #0a0c10;
   border: 1rpx solid #1f2937;
-  height: 58vh;
   flex-shrink: 0;
+  width: auto;
+  box-sizing: border-box;
 }
 
 .canvas {
@@ -353,6 +399,11 @@ onUnmounted(() => {
   pointer-events: none;
 }
 
+.controls {
+  flex-shrink: 0;
+  margin-top: auto;
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -381,8 +432,13 @@ onUnmounted(() => {
 .cats,
 .elems {
   white-space: nowrap;
-  padding: 8rpx 16rpx;
   width: 100%;
+  box-sizing: border-box;
+}
+
+.row-inner {
+  display: inline-block;
+  padding: 10rpx 24rpx;
   box-sizing: border-box;
 }
 
@@ -411,10 +467,12 @@ onUnmounted(() => {
   border-radius: 14rpx;
   background: #111827;
   vertical-align: top;
+  border: 2rpx solid transparent;
+  box-sizing: border-box;
 }
 
 .elem.on {
-  outline: 2rpx solid #63b3ed;
+  border-color: #63b3ed;
   background: #0f172a;
 }
 

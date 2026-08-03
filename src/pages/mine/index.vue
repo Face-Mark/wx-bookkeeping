@@ -56,6 +56,12 @@ const ledger = useLedgerStore();
 const tick = ref(0);
 onShow(() => {
   tick.value++;
+  // 从灵感深色 Tab 切回时，强制恢复窗口背景
+  uni.setBackgroundColor?.({
+    backgroundColor: "#eef2f6",
+    backgroundColorTop: "#eef2f6",
+    backgroundColorBottom: "#eef2f6",
+  });
 });
 
 const avatarText = computed(() => (user.profile.nickName || "?").slice(0, 1));
@@ -129,6 +135,14 @@ function onClearCache() {
 }
 </script>
 
+<style lang="scss">
+/* 显式恢复浅色 page 底，避免从灵感 Tab 切过来时残留深色 */
+page {
+  background-color: #eef2f6;
+  background: #eef2f6;
+}
+</style>
+
 <style lang="scss" scoped>
 .mine-page {
   box-sizing: border-box;
@@ -137,6 +151,7 @@ function onClearCache() {
   flex-direction: column;
   padding: 24rpx;
   padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+  background-color: #eef2f6;
 }
 
 .hero {

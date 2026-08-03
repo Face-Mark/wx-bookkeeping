@@ -106,6 +106,11 @@ const showSwitcher = ref(false);
 const tick = ref(0);
 onShow(() => {
   tick.value++;
+  uni.setBackgroundColor?.({
+    backgroundColor: "#eef2f6",
+    backgroundColorTop: "#eef2f6",
+    backgroundColorBottom: "#eef2f6",
+  });
 });
 
 const vehicle = computed(() => {

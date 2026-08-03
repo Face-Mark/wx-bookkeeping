@@ -28,6 +28,19 @@ const SALT = 20;
 const BRINE = 21;
 const ACID = 22;
 const GLASS = 23;
+const CLAY = 24;
+const BRICK = 25;
+const COAL = 26;
+const ALCOHOL = 27;
+const HONEY = 28;
+const WAX = 29;
+const METAL = 30;
+const CLOUD = 31;
+const METHANE = 32;
+const LIGHTNING = 33;
+const FUNGUS = 34;
+const CEMENT = 35;
+const CONCRETE = 36;
 
 function isEmpty(id: ElementId) {
   return id === EMPTY;
@@ -147,7 +160,7 @@ export class SandEngine {
       // water + fire/spark -> steam, kill fire
       if (
         (id === WATER || id === BRINE) &&
-        (other === FIRE || other === SPARK || other === LAVA)
+        (other === FIRE || other === SPARK || other === LAVA || other === LIGHTNING)
       ) {
         if (other === LAVA) {
           this.set(nx, ny, STONE);
@@ -170,8 +183,24 @@ export class SandEngine {
         if (Math.random() < 0.3) this.set(nx, ny, EMPTY);
         return;
       }
+      // clay + water -> mud-like wet clay
+      if (id === CLAY && (other === WATER || other === BRINE)) {
+        this.set(x, y, MUD);
+        if (Math.random() < 0.25) this.set(nx, ny, EMPTY);
+        return;
+      }
+      // clay near fire/lava -> brick
+      if (id === CLAY && (other === FIRE || other === LAVA || other === SPARK) && Math.random() < 0.08) {
+        this.set(x, y, BRICK);
+        return;
+      }
+      // wax melts near heat
+      if (id === WAX && (other === FIRE || other === LAVA || other === SPARK || other === LIGHTNING)) {
+        this.set(x, y, OIL);
+        return;
+      }
       // snow/ice melt near fire/lava
-      if ((id === SNOW || id === ICE) && (other === FIRE || other === LAVA || other === SPARK)) {
+      if ((id === SNOW || id === ICE) && (other === FIRE || other === LAVA || other === SPARK || other === LIGHTNING)) {
         this.set(x, y, WATER);
         return;
       }
@@ -181,21 +210,51 @@ export class SandEngine {
         this.set(x, y, EMPTY);
         return;
       }
-      // acid eats wood/plant/dirt
-      if (id === ACID && (other === WOOD || other === PLANT || other === DIRT || other === MUD)) {
-        this.set(nx, ny, Math.random() < 0.5 ? SMOKE : EMPTY);
-        if (Math.random() < 0.25) this.set(x, y, EMPTY);
+      // cement + water -> harden faster
+      if (id === CEMENT && (other === WATER || other === BRINE)) {
+        const i = this.idx(x, y);
+        this.life[i] = Math.max(1, Math.floor(this.life[i] * 0.5));
+        if (Math.random() < 0.15) this.set(nx, ny, EMPTY);
         return;
       }
-      // fire/spark ignite flammable
-      if ((id === FIRE || id === SPARK) && ELEMENT_MAP.get(other)?.flammable) {
+      // acid eats wood/plant/dirt/metal
+      if (
+        id === ACID &&
+        (other === WOOD ||
+          other === PLANT ||
+          other === FUNGUS ||
+          other === DIRT ||
+          other === MUD ||
+          other === CLAY ||
+          other === METAL)
+      ) {
+        if (other === METAL) {
+          if (Math.random() < 0.08) {
+            this.set(nx, ny, EMPTY);
+            if (Math.random() < 0.3) this.set(x, y, EMPTY);
+          }
+        } else {
+          this.set(nx, ny, Math.random() < 0.5 ? SMOKE : EMPTY);
+          if (Math.random() < 0.25) this.set(x, y, EMPTY);
+        }
+        return;
+      }
+      // fire/spark/lightning ignite flammable
+      if (
+        (id === FIRE || id === SPARK || id === LIGHTNING) &&
+        ELEMENT_MAP.get(other)?.flammable
+      ) {
         if (other === GUNPOWDER) {
           this.explode(nx, ny, 3);
-        } else if (other === OIL) {
+        } else if (other === METHANE) {
+          this.explode(nx, ny, 2);
+        } else if (other === OIL || other === ALCOHOL) {
           this.set(nx, ny, FIRE);
-        } else if (other === WOOD || other === PLANT) {
+        } else if (other === WAX) {
+          this.set(nx, ny, OIL);
+        } else if (other === WOOD || other === PLANT || other === FUNGUS) {
           this.set(nx, ny, Math.random() < 0.4 ? CHARCOAL : FIRE);
-        } else if (other === CHARCOAL) {
+        } else if (other === CHARCOAL || other === COAL) {
           this.set(nx, ny, FIRE);
         }
         return;
@@ -203,6 +262,8 @@ export class SandEngine {
       // lava ignites
       if (id === LAVA && ELEMENT_MAP.get(other)?.flammable) {
         if (other === GUNPOWDER) this.explode(nx, ny, 3);
+        else if (other === METHANE) this.explode(nx, ny, 2);
+        else if (other === WAX) this.set(nx, ny, OIL);
         else this.set(nx, ny, FIRE);
         return;
       }
@@ -250,16 +311,6 @@ export class SandEngine {
     this.reactNeighbors(x, y, id);
   }
 
-  private updateLiquid(x: number, y: number, id: ElementId) {
-    if (this.moveTo(x, y, x, y + 1)) return;
-    const dir = Math.random() < 0.5 ? -1 : 1;
-    if (this.moveTo(x, y, x + dir, y + 1)) return;
-    if (this.moveTo(x, y, x - dir, y + 1)) return;
-    if (this.moveTo(x, y, x + dir, y)) return;
-    if (this.moveTo(x, y, x - dir, y)) return;
-    this.reactNeighbors(x, y, id);
-  }
-
   private updateGas(x: number, y: number, id: ElementId) {
     const i = this.idx(x, y);
     if (this.life[i] > 0) {
@@ -269,6 +320,28 @@ export class SandEngine {
         if (id === STEAM && Math.random() < 0.35) this.set(x, y, WATER);
         else this.set(x, y, EMPTY);
         return;
+      }
+    }
+    // cloud rains downward
+    if (id === CLOUD && Math.random() < 0.04 && isEmpty(this.get(x, y + 1))) {
+      this.set(x, y + 1, WATER);
+    }
+    // methane can ignite from nearby fire via react
+    if (id === METHANE) {
+      this.reactNeighbors(x, y, id);
+      // if still methane, check neighbors for fire (react as self=methane won't ignite self)
+      const nbs: [number, number][] = [
+        [x, y - 1],
+        [x, y + 1],
+        [x - 1, y],
+        [x + 1, y],
+      ];
+      for (const [nx, ny] of nbs) {
+        const o = this.get(nx, ny);
+        if (o === FIRE || o === SPARK || o === LIGHTNING || o === LAVA) {
+          this.explode(x, y, 2);
+          return;
+        }
       }
     }
     const dir = Math.random() < 0.5 ? -1 : 1;
@@ -283,12 +356,19 @@ export class SandEngine {
     if (this.life[i] > 0) {
       this.life[i]--;
       if (this.life[i] <= 0) {
-        this.set(x, y, Math.random() < 0.5 ? SMOKE : EMPTY);
+        if (id === LIGHTNING) this.set(x, y, EMPTY);
+        else this.set(x, y, Math.random() < 0.5 ? SMOKE : EMPTY);
         return;
       }
     }
     this.reactNeighbors(x, y, id);
     const dir = Math.random() < 0.5 ? -1 : 1;
+    if (id === LIGHTNING) {
+      // bolt prefers downward / sideways
+      if (Math.random() < 0.5) this.moveTo(x, y, x + dir, y + 1);
+      else this.moveTo(x, y, x, y + 1);
+      return;
+    }
     if (Math.random() < 0.6) this.moveTo(x, y, x + dir, y - 1);
     else this.moveTo(x, y, x, y - 1);
   }
@@ -299,6 +379,60 @@ export class SandEngine {
     if (Math.random() < 0.01 && isEmpty(this.get(x, y - 1))) {
       this.set(x, y - 1, PLANT);
     }
+  }
+
+  private updateFungus(x: number, y: number) {
+    this.reactNeighbors(x, y, FUNGUS);
+    const nbs: [number, number][] = [
+      [x, y - 1],
+      [x, y + 1],
+      [x - 1, y],
+      [x + 1, y],
+    ];
+    if (Math.random() >= 0.015) return;
+    const [nx, ny] = nbs[Math.floor(Math.random() * nbs.length)];
+    if (!this.inBounds(nx, ny)) return;
+    const t = this.get(nx, ny);
+    if (t === WOOD || t === PLANT || isEmpty(t)) {
+      // prefer colonizing wood/plant; empty only if adjacent to wood/plant
+      if (t === WOOD || t === PLANT) {
+        this.set(nx, ny, FUNGUS);
+      } else {
+        let nearHost = false;
+        for (const [hx, hy] of nbs) {
+          const h = this.get(hx, hy);
+          if (h === WOOD || h === PLANT || h === FUNGUS) nearHost = true;
+        }
+        if (nearHost) this.set(nx, ny, FUNGUS);
+      }
+    }
+  }
+
+  private updateLiquid(x: number, y: number, id: ElementId) {
+    if (id === CEMENT) {
+      const i = this.idx(x, y);
+      if (this.life[i] > 0) {
+        this.life[i]--;
+        if (this.life[i] <= 0) {
+          this.set(x, y, CONCRETE);
+          return;
+        }
+      } else {
+        this.set(x, y, CONCRETE);
+        return;
+      }
+    }
+    if (this.moveTo(x, y, x, y + 1)) return;
+    const dir = Math.random() < 0.5 ? -1 : 1;
+    // honey moves slower sideways
+    const sideChance = id === HONEY ? 0.35 : 1;
+    if (this.moveTo(x, y, x + dir, y + 1)) return;
+    if (this.moveTo(x, y, x - dir, y + 1)) return;
+    if (Math.random() < sideChance) {
+      if (this.moveTo(x, y, x + dir, y)) return;
+      if (this.moveTo(x, y, x - dir, y)) return;
+    }
+    this.reactNeighbors(x, y, id);
   }
 
   step() {
@@ -314,8 +448,26 @@ export class SandEngine {
 
   private updateCell(x: number, y: number) {
     const id = this.get(x, y);
-    if (id === EMPTY || id === WALL || id === STONE || id === GLASS) {
-      if (id === STONE || id === GLASS) this.reactNeighbors(x, y, id);
+    if (
+      id === EMPTY ||
+      id === WALL ||
+      id === STONE ||
+      id === GLASS ||
+      id === BRICK ||
+      id === CONCRETE ||
+      id === METAL
+    ) {
+      if (id === STONE || id === GLASS || id === BRICK || id === CONCRETE || id === METAL) {
+        this.reactNeighbors(x, y, id);
+      }
+      return;
+    }
+    if (id === WAX) {
+      this.reactNeighbors(x, y, id);
+      return;
+    }
+    if (id === FUNGUS) {
+      this.updateFungus(x, y);
       return;
     }
     const kind = ELEMENT_MAP.get(id)?.kind;
@@ -333,11 +485,12 @@ export class SandEngine {
     for (let i = 0; i < n; i++) {
       const id = this.grid[i];
       let [r, g, b] = colorOf(id);
-      // flicker fire
-      if (id === FIRE || id === SPARK) {
+      // flicker fire / lightning
+      if (id === FIRE || id === SPARK || id === LIGHTNING) {
         const f = 0.75 + Math.random() * 0.35;
         r = Math.min(255, r * f);
         g = Math.min(255, g * f);
+        if (id === LIGHTNING) b = Math.min(255, b * f);
       }
       const o = i * 4;
       rgba[o] = r;

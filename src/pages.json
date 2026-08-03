@@ -11,13 +11,19 @@
 		{
 			"path": "pages/renovation/index",
 			"style": {
-				"navigationBarTitleText": "装修记账"
+				"navigationBarTitleText": "装修记账",
+				"backgroundColor": "#EEF2F6",
+				"backgroundColorTop": "#EEF2F6",
+				"backgroundColorBottom": "#EEF2F6"
 			}
 		},
 		{
 			"path": "pages/car/index",
 			"style": {
-				"navigationBarTitleText": "爱车记账"
+				"navigationBarTitleText": "爱车记账",
+				"backgroundColor": "#EEF2F6",
+				"backgroundColorTop": "#EEF2F6",
+				"backgroundColorBottom": "#EEF2F6"
 			}
 		},
 		{
@@ -27,13 +33,18 @@
 				"navigationBarBackgroundColor": "#0B0D12",
 				"navigationBarTextStyle": "white",
 				"backgroundColor": "#0B0D12",
+				"backgroundColorTop": "#0B0D12",
+				"backgroundColorBottom": "#0B0D12",
 				"disableScroll": true
 			}
 		},
 		{
 			"path": "pages/mine/index",
 			"style": {
-				"navigationBarTitleText": "我的"
+				"navigationBarTitleText": "我的",
+				"backgroundColor": "#EEF2F6",
+				"backgroundColorTop": "#EEF2F6",
+				"backgroundColorBottom": "#EEF2F6"
 			}
 		}
 	],
