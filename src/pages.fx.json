@@ -1,0 +1,20 @@
+{
+	"page": {
+		"path": "pages/fx/index",
+		"style": {
+			"navigationBarTitleText": "灵感",
+			"navigationBarBackgroundColor": "#0B0D12",
+			"navigationBarTextStyle": "white",
+			"backgroundColor": "#0B0D12",
+			"backgroundColorTop": "#0B0D12",
+			"backgroundColorBottom": "#0B0D12",
+			"disableScroll": true
+		}
+	},
+	"tab": {
+		"pagePath": "pages/fx/index",
+		"text": "灵感",
+		"iconPath": "static/tabbar/fx.png",
+		"selectedIconPath": "static/tabbar/fx-active.png"
+	}
+}

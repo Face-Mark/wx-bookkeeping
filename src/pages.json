@@ -155,15 +155,25 @@
 	"preloadRule": {
 		"pages/renovation/index": {
 			"network": "all",
-			"packages": ["ledger", "reno"]
+			"packages": [
+				"ledger",
+				"reno"
+			]
 		},
 		"pages/car/index": {
 			"network": "all",
-			"packages": ["ledger", "car"]
+			"packages": [
+				"ledger",
+				"car"
+			]
 		},
 		"pages/mine/index": {
 			"network": "wifi",
-			"packages": ["settings", "reno", "car"]
+			"packages": [
+				"settings",
+				"reno",
+				"car"
+			]
 		}
 	},
 	"globalStyle": {
